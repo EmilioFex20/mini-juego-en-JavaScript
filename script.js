@@ -3,8 +3,8 @@ const restartButton = document.getElementById("restart");
 const startButton = document.getElementById("start-button");
 const startScreen = document.getElementById("start-screen");
 const ctx = canvas.getContext("2d");
-var audio = new Audio('Music.mp3');
-audio.play();
+const audio = new Audio('Music.mp3');
+audio.loop = true;
 
 canvas.width = 800;
 canvas.height = 600;
@@ -59,6 +59,7 @@ const maxLevels = 10;
 let lastShotTime = 0;
 let enemyShootCooldown = 0
 let enemyMoveTime=0;
+let enemiesDisplay = [];
 let score = 0;
 
 //Lectura de los inputs del jugador
@@ -81,6 +82,9 @@ startButton.addEventListener("click", function () {
   canvas.style.display = "block"; 
   canvas.style.visibility = "visible";
   
+  // Los navegadores bloquean el audio hasta que el usuario interactúa
+  audio.play().catch(() => {});
+
   isGameRunning = true;
   createEnemies(currentLevel); 
   gameLoop();  
@@ -482,6 +486,7 @@ function gameLoop() {
     currentLevel += 1;
     score+=500;
     if (currentLevel > maxLevels) {
+      isGameRunning = false; // Detener el ciclo: si no, el nivel y los puntos siguen subiendo
       ctx.fillStyle = "white";
       ctx.font = "40px Arial";
       ctx.fillText("Ganaste!", canvas.width / 2 - 100, canvas.height / 2);
